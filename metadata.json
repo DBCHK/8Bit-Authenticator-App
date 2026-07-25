@@ -1,0 +1,6 @@
+{
+  "name": "8-Bit Authenticator",
+  "description": "3D interactive 8-bit retro 2FA authenticator app with TOTP codes, 3D pixel cards, QR scanner, synth audio, and security vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
