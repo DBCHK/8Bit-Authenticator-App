@@ -12,6 +12,12 @@ import kotlinx.coroutines.flow.Flow
 interface AccountDao {
 
     @Query("SELECT * FROM accounts ORDER BY isPinned DESC, createdAt DESC")
+    suspend fun getAllAccountsList(): List<AccountEntity>
+
+    @Query("SELECT COUNT(*) FROM accounts")
+    suspend fun getAccountCount(): Int
+
+    @Query("SELECT * FROM accounts ORDER BY isPinned DESC, createdAt DESC")
     fun getAllAccounts(): Flow<List<AccountEntity>>
 
     @Query("SELECT * FROM accounts WHERE id = :id")

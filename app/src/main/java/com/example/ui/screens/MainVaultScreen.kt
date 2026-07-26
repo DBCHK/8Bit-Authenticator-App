@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -58,7 +59,9 @@ fun MainVaultScreen(
     onAddAccountClick: () -> Unit,
     onSecurityCheckupClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onToggleSound: (Boolean) -> Unit
+    onToggleSound: (Boolean) -> Unit,
+    onGoogleBackupClick: () -> Unit = {},
+    onDismissNotification: () -> Unit = {}
 ) {
     val clipboardManager = LocalClipboardManager.current
     val categories = listOf("ALL", "GAMING", "WORK", "PERSONAL", "CRYPTO", "VIP")
@@ -102,7 +105,27 @@ fun MainVaultScreen(
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Google Backup Status Chip
+                    Box(
+                        modifier = Modifier
+                            .background(RetroSurfaceVariant, shape = RoundedCornerShape(10.dp))
+                            .border(2.dp, RetroCyan, shape = RoundedCornerShape(10.dp))
+                            .clickable {
+                                RetroAudioEngine.playBeep(600f, 20)
+                                onGoogleBackupClick()
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text("G", color = RetroCyan, fontWeight = FontWeight.Black, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                            Text("BACKUP", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                        }
+                    }
+
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -335,6 +358,44 @@ fun MainVaultScreen(
 
         // Animated CRT Scanline Shader
         CRTScanlineOverlay()
+
+        // BACKUP NOTIFICATION BANNER
+        state.backupMessageNotification?.let { msg ->
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp, start = 20.dp, end = 20.dp)
+                    .background(RetroSurface, shape = RoundedCornerShape(12.dp))
+                    .border(2.dp, RetroCyan, shape = RoundedCornerShape(12.dp))
+                    .clickable { onDismissNotification() }
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(RetroCyan, shape = RoundedCornerShape(6.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("G", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    }
+                    Text(
+                        text = msg,
+                        color = TextPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onDismissNotification, modifier = Modifier.size(20.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = "Dismiss", tint = TextSecondary)
+                    }
+                }
+            }
+        }
 
         // FLOATING ACTION BUTTONS (SCAN QR & ADD KEY)
         Column(

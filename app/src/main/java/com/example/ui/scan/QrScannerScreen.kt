@@ -92,6 +92,9 @@ fun QrScannerScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
+            val cyan = RetroCyan
+            val pink = RetroPink
+
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val boxWidth = 260.dp.toPx()
                 val boxHeight = 260.dp.toPx()
@@ -116,23 +119,23 @@ fun QrScannerScreen(
                 val len = 30.dp.toPx()
 
                 // Top Left
-                drawLine(RetroCyan, Offset(left, top), Offset(left + len, top), stroke)
-                drawLine(RetroCyan, Offset(left, top), Offset(left, top + len), stroke)
+                drawLine(cyan, Offset(left, top), Offset(left + len, top), stroke)
+                drawLine(cyan, Offset(left, top), Offset(left, top + len), stroke)
 
                 // Top Right
-                drawLine(RetroCyan, Offset(left + boxWidth, top), Offset(left + boxWidth - len, top), stroke)
-                drawLine(RetroCyan, Offset(left + boxWidth, top), Offset(left + boxWidth, top + len), stroke)
+                drawLine(cyan, Offset(left + boxWidth, top), Offset(left + boxWidth - len, top), stroke)
+                drawLine(cyan, Offset(left + boxWidth, top), Offset(left + boxWidth, top + len), stroke)
 
                 // Bottom Left
-                drawLine(RetroCyan, Offset(left, top + boxHeight), Offset(left + len, top + boxHeight), stroke)
-                drawLine(RetroCyan, Offset(left, top + boxHeight), Offset(left, top + boxHeight - len), stroke)
+                drawLine(cyan, Offset(left, top + boxHeight), Offset(left + len, top + boxHeight), stroke)
+                drawLine(cyan, Offset(left, top + boxHeight), Offset(left, top + boxHeight - len), stroke)
 
                 // Bottom Right
-                drawLine(RetroCyan, Offset(left + boxWidth, top + boxHeight), Offset(left + boxWidth - len, top + boxHeight), stroke)
-                drawLine(RetroCyan, Offset(left + boxWidth, top + boxHeight), Offset(left + boxWidth, top + boxHeight - len), stroke)
+                drawLine(cyan, Offset(left + boxWidth, top + boxHeight), Offset(left + boxWidth - len, top + boxHeight), stroke)
+                drawLine(cyan, Offset(left + boxWidth, top + boxHeight), Offset(left + boxWidth, top + boxHeight - len), stroke)
 
                 // Horizontal Laser Line
-                drawLine(RetroPink, Offset(left, top + boxHeight / 2), Offset(left + boxWidth, top + boxHeight / 2), 3f)
+                drawLine(pink, Offset(left, top + boxHeight / 2), Offset(left + boxWidth, top + boxHeight / 2), 3f)
             }
 
             Text(

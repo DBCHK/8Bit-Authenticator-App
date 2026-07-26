@@ -33,7 +33,8 @@ fun SettingsScreen(
     onPaletteSelect: (RetroPalette) -> Unit,
     onSoundToggle: (Boolean) -> Unit,
     onMasterPinToggle: (Boolean) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenGoogleBackup: () -> Unit = {}
 ) {
     val palettes = listOf(GeometricBalancePalette, CyberArcadePalette, GameBoyPalette, MatrixGreenPalette, NESNeonPalette)
 
@@ -170,6 +171,47 @@ fun SettingsScreen(
                             checkedTrackColor = RetroSurfaceVariant
                         )
                     )
+                }
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Google Account Backup & Cloud Restore
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(RetroSurface, shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .border(2.dp, Color.Black, shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .padding(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(RetroCyan, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                .border(1.5.dp, Color.Black, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("G", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 16.sp, fontFamily = FontFamily.Monospace)
+                        }
+                        Column {
+                            Text("GOOGLE ACCOUNT BACKUP", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                            Text("AUTO-RESTORE 2FA KEYS ON REINSTALL", color = TextSecondary, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
+                        }
+                    }
+                    PixelButton(
+                        onClick = {
+                            RetroAudioEngine.playBeep(600f, 30)
+                            onOpenGoogleBackup()
+                        },
+                        buttonColor = RetroCyan
+                    ) {
+                        Text("MANAGE", color = Color.Black, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                    }
                 }
             }
         }

@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.RetroAudioEngine
 import com.example.ui.screens.AccountDetailDialog
 import com.example.ui.screens.AddAccountDialog
+import com.example.ui.screens.GoogleBackupDialog
 import com.example.ui.screens.MainVaultScreen
 import com.example.ui.screens.SecurityCheckupScreen
 import com.example.ui.screens.SettingsScreen
@@ -88,7 +89,8 @@ class MainActivity : ComponentActivity() {
                                     onPaletteSelect = { viewModel.setTheme(it) },
                                     onSoundToggle = { viewModel.toggleSound(it) },
                                     onMasterPinToggle = { viewModel.toggleMasterPin(it) },
-                                    onBack = { viewModel.setSettingsOpen(false) }
+                                    onBack = { viewModel.setSettingsOpen(false) },
+                                    onOpenGoogleBackup = { viewModel.setGoogleBackupDialogOpen(true) }
                                 )
                             }
 
@@ -106,7 +108,9 @@ class MainActivity : ComponentActivity() {
                                     onAddAccountClick = { viewModel.setAddingAccount(true) },
                                     onSecurityCheckupClick = { viewModel.setSecurityCheckupOpen(true) },
                                     onSettingsClick = { viewModel.setSettingsOpen(true) },
-                                    onToggleSound = { viewModel.toggleSound(it) }
+                                    onToggleSound = { viewModel.toggleSound(it) },
+                                    onGoogleBackupClick = { viewModel.setGoogleBackupDialogOpen(true) },
+                                    onDismissNotification = { viewModel.clearBackupNotification() }
                                 )
                             }
                         }
@@ -119,6 +123,20 @@ class MainActivity : ComponentActivity() {
                                     viewModel.addAccount(issuer, name, secret, cat, av)
                                     Toast.makeText(this@MainActivity, "2FA KEY SAVED!", Toast.LENGTH_SHORT).show()
                                 }
+                            )
+                        }
+
+                        if (uiState.isGoogleBackupDialogOpen) {
+                            GoogleBackupDialog(
+                                googleEmail = uiState.googleAccountEmail ?: "emailfordbchk@gmail.com",
+                                isAutoBackupEnabled = uiState.isGoogleAutoBackupEnabled,
+                                lastBackupTime = uiState.lastGoogleBackupTime,
+                                backupCount = uiState.googleBackupAccountCount,
+                                onDismiss = { viewModel.setGoogleBackupDialogOpen(false) },
+                                onUpdateEmail = { viewModel.setGoogleAccountEmail(it) },
+                                onToggleAutoBackup = { viewModel.toggleGoogleAutoBackup(it) },
+                                onBackupNow = { viewModel.saveToGoogleCloudBackup() },
+                                onRestoreNow = { viewModel.restoreFromGoogleCloudBackup() }
                             )
                         }
 

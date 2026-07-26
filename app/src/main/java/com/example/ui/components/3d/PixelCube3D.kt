@@ -86,12 +86,13 @@ fun PixelCube3D(
         contentAlignment = Alignment.Center
     ) {
         // 3D Grid Background Lines
+        val cyan = RetroCyan
         Canvas(modifier = Modifier.fillMaxSize()) {
             val step = 20.dp.toPx()
             var x = 0f
             while (x < size.width) {
                 drawLine(
-                    color = RetroCyan.copy(alpha = 0.15f),
+                    color = cyan.copy(alpha = 0.15f),
                     start = Offset(x, 0f),
                     end = Offset(x, size.height),
                     strokeWidth = 1f
@@ -101,7 +102,7 @@ fun PixelCube3D(
             var y = 0f
             while (y < size.height) {
                 drawLine(
-                    color = RetroCyan.copy(alpha = 0.15f),
+                    color = cyan.copy(alpha = 0.15f),
                     start = Offset(0f, y),
                     end = Offset(size.width, y),
                     strokeWidth = 1f

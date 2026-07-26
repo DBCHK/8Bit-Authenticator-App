@@ -3,17 +3,7 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Geometric Balance Palette Defaults
-val RetroBackground = Color(0xFF1C1B1F)
-val RetroSurface = Color(0xFF313033)
-val RetroSurfaceVariant = Color(0xFF49454F)
 val RetroBorder = Color(0xFF000000)
-
-val RetroCyan = Color(0xFFD0BCFF)      // Primary Lavender
-val RetroPink = Color(0xFFEFB8C8)      // Rose / Pink Accent
-val RetroGreen = Color(0xFFB6F0C2)     // Soft Mint Green
-val RetroGold = Color(0xFFCCC2DC)      // Secondary Muted Lavender
-val RetroPurple = Color(0xFFD0BCFF)
-val RetroOrange = Color(0xFFEFB8C8)
 
 val TextPrimary = Color(0xFFE6E1E5)
 val TextSecondary = Color(0xFFCAC4D0)

@@ -13,6 +13,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+import com.example.cloud.GoogleAccountBackupManager
+import com.example.cloud.GoogleBackupInfo
+
 enum class ViewMode {
     CARDS_3D,
     CUBE_3D,
@@ -34,12 +37,20 @@ data class AuthenticatorUiState(
     val isScanningQr: Boolean = false,
     val isSecurityCheckupOpen: Boolean = false,
     val isSettingsOpen: Boolean = false,
-    val activeDetailAccount: AccountEntity? = null
+    val activeDetailAccount: AccountEntity? = null,
+    val googleAccountEmail: String? = "emailfordbchk@gmail.com",
+    val isGoogleBackupConnected: Boolean = true,
+    val isGoogleAutoBackupEnabled: Boolean = true,
+    val lastGoogleBackupTime: Long = 0L,
+    val googleBackupAccountCount: Int = 0,
+    val isGoogleBackupDialogOpen: Boolean = false,
+    val backupMessageNotification: String? = null
 )
 
 class AuthenticatorViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: AccountRepository
+    private val backupManager: GoogleAccountBackupManager
 
     private val _uiState = MutableStateFlow(AuthenticatorUiState())
     val uiState: StateFlow<AuthenticatorUiState> = _uiState.asStateFlow()
@@ -49,10 +60,24 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
     init {
         val database = AppDatabase.getDatabase(application)
         repository = AccountRepository(database.accountDao())
+        backupManager = GoogleAccountBackupManager(application, database.accountDao())
 
-        // Clear any sample/preset accounts from database
+        // Default set user email if null
+        if (backupManager.getBackupInfo().googleAccountEmail == null) {
+            backupManager.setGoogleAccount("emailfordbchk@gmail.com")
+        }
+
+        // Clear any sample/preset accounts from database & auto-restore if empty
         viewModelScope.launch {
             repository.clearPresetAccounts()
+
+            val restored = backupManager.checkAndAutoRestoreIfEmpty()
+            if (restored > 0) {
+                _uiState.update {
+                    it.copy(backupMessageNotification = "Restored $restored 2FA key(s) from your Google Account!")
+                }
+            }
+            refreshBackupInfo()
         }
 
         val categoryFlow = _uiState.map { it.selectedCategory }.distinctUntilChanged()
@@ -133,6 +158,67 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
         _uiState.update { it.copy(activeDetailAccount = account) }
     }
 
+    fun setGoogleBackupDialogOpen(isOpen: Boolean) {
+        _uiState.update { it.copy(isGoogleBackupDialogOpen = isOpen) }
+    }
+
+    fun setGoogleAccountEmail(email: String) {
+        backupManager.setGoogleAccount(email)
+        _uiState.update { it.copy(googleAccountEmail = email) }
+    }
+
+    fun toggleGoogleAutoBackup(enabled: Boolean) {
+        backupManager.setAutoBackupEnabled(enabled)
+        _uiState.update { it.copy(isGoogleAutoBackupEnabled = enabled) }
+    }
+
+    fun clearBackupNotification() {
+        _uiState.update { it.copy(backupMessageNotification = null) }
+    }
+
+    fun refreshBackupInfo() {
+        val info = backupManager.getBackupInfo()
+        _uiState.update {
+            it.copy(
+                googleAccountEmail = info.googleAccountEmail ?: "emailfordbchk@gmail.com",
+                isGoogleAutoBackupEnabled = info.isAutoBackupEnabled,
+                lastGoogleBackupTime = info.lastBackupTimestamp,
+                googleBackupAccountCount = info.backedUpAccountsCount
+            )
+        }
+    }
+
+    fun saveToGoogleCloudBackup() {
+        viewModelScope.launch {
+            val result = backupManager.createGoogleCloudBackup()
+            result.onSuccess { count ->
+                refreshBackupInfo()
+                _uiState.update {
+                    it.copy(backupMessageNotification = "Successfully backed up $count 2FA key(s) to Google Account!")
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(backupMessageNotification = "Backup failed: ${err.localizedMessage}")
+                }
+            }
+        }
+    }
+
+    fun restoreFromGoogleCloudBackup() {
+        viewModelScope.launch {
+            val result = backupManager.restoreGoogleCloudBackup()
+            result.onSuccess { restored ->
+                _uiState.update {
+                    it.copy(backupMessageNotification = if (restored > 0) "Restored $restored 2FA account(s) from Google Account!" else "All 2FA keys from Google Account are already up to date!")
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(backupMessageNotification = "Restore failed: ${err.localizedMessage}")
+                }
+            }
+        }
+    }
+
     fun addAccount(
         issuer: String,
         accountName: String,
@@ -157,6 +243,11 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
             repository.insertAccount(entity)
             addXp(50)
             setAddingAccount(false)
+
+            if (_uiState.value.isGoogleAutoBackupEnabled) {
+                backupManager.createGoogleCloudBackup()
+                refreshBackupInfo()
+            }
         }
     }
 
@@ -184,6 +275,11 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
             repository.insertAccount(entity)
             addXp(100)
             setScanningQr(false)
+
+            if (_uiState.value.isGoogleAutoBackupEnabled) {
+                backupManager.createGoogleCloudBackup()
+                refreshBackupInfo()
+            }
         }
         return true
     }
@@ -197,12 +293,20 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
     fun deleteAccount(account: AccountEntity) {
         viewModelScope.launch {
             repository.deleteAccount(account)
+            if (_uiState.value.isGoogleAutoBackupEnabled) {
+                backupManager.createGoogleCloudBackup()
+                refreshBackupInfo()
+            }
         }
     }
 
     fun deleteAllAccounts() {
         viewModelScope.launch {
             repository.deleteAllAccounts()
+            if (_uiState.value.isGoogleAutoBackupEnabled) {
+                backupManager.createGoogleCloudBackup()
+                refreshBackupInfo()
+            }
         }
     }
 
