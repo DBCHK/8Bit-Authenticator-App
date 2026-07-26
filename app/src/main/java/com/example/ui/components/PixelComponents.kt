@@ -30,53 +30,60 @@ import androidx.compose.ui.unit.sp
 import com.example.audio.RetroAudioEngine
 import com.example.ui.theme.*
 
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 /**
- * Geometric Balance 8-Bit Border Box with rounded 2xl corners and hard 6.dp offset drop shadow.
+ * Cyberpunk High-Tech Border Box with chamfered cut corners and neon highlight.
  */
 @Composable
 fun PixelBorderBox(
     modifier: Modifier = Modifier,
-    backgroundColor: Color = RetroSurface,
+    backgroundColor: Color = Color.Unspecified,
     borderColor: Color = Color.Black,
-    accentColor: Color = RetroCyan,
+    accentColor: Color = Color.Unspecified,
     shadowOffset: Dp = 6.dp,
     contentPadding: PaddingValues = PaddingValues(14.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val actualBg = if (backgroundColor != Color.Unspecified) backgroundColor else RetroSurface
+    val actualAccent = if (accentColor != Color.Unspecified) accentColor else RetroCyan
+    val shape = CutCornerShape(topEnd = 14.dp, bottomStart = 14.dp)
 
     Box(
         modifier = modifier
             .padding(end = shadowOffset, bottom = shadowOffset)
             .background(Color.Black, shape = shape) // Hard offset drop shadow
             .offset(x = (-shadowOffset), y = (-shadowOffset))
-            .background(backgroundColor, shape = shape)
-            .border(3.dp, borderColor, shape = shape)
+            .background(actualBg, shape = shape)
+            .border(2.5.dp, borderColor, shape = shape)
+            .border(1.dp, actualAccent.copy(alpha = 0.5f), shape = shape)
+            .clip(shape)
             .padding(contentPadding),
         content = content
     )
 }
 
 /**
- * Interactive 8-Bit Pixel Button with Geometric Balance rounded 2xl styling and tactile press offset.
+ * Interactive High-Visibility Cyberpunk Button with chamfered angular cut corners,
+ * high-contrast neon fill, tactile press response, and top-right tech hazard notch.
  */
 @Composable
 fun PixelButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    buttonColor: Color = RetroCyan,
+    buttonColor: Color = Color.Unspecified,
     textColor: Color = Color.Black,
     enabled: Boolean = true,
     testTag: String = "pixel_button",
     content: @Composable RowScope.() -> Unit
 ) {
+    val actualButtonColor = if (buttonColor != Color.Unspecified) buttonColor else RetroCyan
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val pressOffset = if (isPressed && enabled) 3.dp else 0.dp
-    val shape = RoundedCornerShape(16.dp)
+    val shape = CutCornerShape(topEnd = 12.dp, bottomStart = 12.dp)
 
     LaunchedEffect(isPressed) {
         if (isPressed && enabled) {
@@ -89,9 +96,25 @@ fun PixelButton(
             .testTag(testTag)
             .offset(x = pressOffset, y = pressOffset)
             .background(Color.Black, shape = shape)
-            .border(3.dp, Color.Black, shape = shape)
+            .border(2.5.dp, Color.Black, shape = shape)
             .clip(shape)
-            .background(if (enabled) buttonColor else Color.Gray)
+            .background(if (enabled) actualButtonColor else Color(0xFF2A2E39))
+            .border(1.5.dp, if (enabled) Color.White.copy(alpha = 0.6f) else Color.DarkGray, shape = shape)
+            .drawWithContent {
+                drawContent()
+                if (enabled) {
+                    val notchSize = 8.dp.toPx()
+                    drawPath(
+                        path = Path().apply {
+                            moveTo(size.width - notchSize, 0f)
+                            lineTo(size.width, 0f)
+                            lineTo(size.width, notchSize)
+                            close()
+                        },
+                        color = Color.Black.copy(alpha = 0.65f)
+                    )
+                }
+            }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -118,12 +141,13 @@ fun PixelButton(
 fun PixelAvatar(
     avatarType: String,
     modifier: Modifier = Modifier.size(40.dp),
-    tint: Color = RetroCyan
+    tint: Color = Color.Unspecified
 ) {
+    val actualTint = if (tint != Color.Unspecified) tint else RetroCyan
     Box(
         modifier = modifier
             .background(Color.Black)
-            .border(2.dp, tint)
+            .border(2.dp, actualTint)
             .padding(4.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -153,7 +177,7 @@ fun PixelAvatar(
                     )
                     for (r in 0..7) {
                         for (c in 0..7) {
-                            if (gMap[r][c] == '1') drawPixel(c, r, tint)
+                            if (gMap[r][c] == '1') drawPixel(c, r, actualTint)
                         }
                     }
                 }
@@ -171,7 +195,7 @@ fun PixelAvatar(
                     )
                     for (r in 0..7) {
                         for (c in 0..7) {
-                            if (catMap[r][c] == '1') drawPixel(c, r, tint)
+                            if (catMap[r][c] == '1') drawPixel(c, r, actualTint)
                         }
                     }
                 }
@@ -189,7 +213,7 @@ fun PixelAvatar(
                     )
                     for (r in 0..7) {
                         for (c in 0..7) {
-                            if (dMap[r][c] == '1') drawPixel(c, r, tint)
+                            if (dMap[r][c] == '1') drawPixel(c, r, actualTint)
                         }
                     }
                 }
@@ -207,7 +231,7 @@ fun PixelAvatar(
                     )
                     for (r in 0..7) {
                         for (c in 0..7) {
-                            if (padMap[r][c] == '1') drawPixel(c, r, tint)
+                            if (padMap[r][c] == '1') drawPixel(c, r, actualTint)
                         }
                     }
                 }
@@ -225,7 +249,7 @@ fun PixelAvatar(
                     )
                     for (r in 0..7) {
                         for (c in 0..7) {
-                            if (keyMap[r][c] == '1') drawPixel(c, r, tint)
+                            if (keyMap[r][c] == '1') drawPixel(c, r, actualTint)
                         }
                     }
                 }

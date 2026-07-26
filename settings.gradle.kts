@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "8Bit2FA"
+rootProject.name = "PixiAuth"
 
 include(":app")

@@ -1,12 +1,14 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AccountEntity
 import com.example.data.AccountRepository
 import com.example.data.AppDatabase
 import com.example.totp.TotpGenerator
+import com.example.ui.theme.AllRetroPalettes
 import com.example.ui.theme.GeometricBalancePalette
 import com.example.ui.theme.RetroPalette
 import kotlinx.coroutines.delay
@@ -51,6 +53,7 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
 
     private val repository: AccountRepository
     private val backupManager: GoogleAccountBackupManager
+    private val prefs = application.getSharedPreferences("authenticator_settings_prefs", Context.MODE_PRIVATE)
 
     private val _uiState = MutableStateFlow(AuthenticatorUiState())
     val uiState: StateFlow<AuthenticatorUiState> = _uiState.asStateFlow()
@@ -61,6 +64,23 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
         val database = AppDatabase.getDatabase(application)
         repository = AccountRepository(database.accountDao())
         backupManager = GoogleAccountBackupManager(application, database.accountDao())
+
+        // Load persisted settings
+        val savedThemeName = prefs.getString("selected_theme_name", null)
+        val loadedTheme = AllRetroPalettes.find { it.name == savedThemeName } ?: GeometricBalancePalette
+
+        val loadedSound = prefs.getBoolean("is_sound_enabled", true)
+        com.example.audio.RetroAudioEngine.soundEnabled = loadedSound
+
+        val loadedMasterPin = prefs.getBoolean("is_master_pin_enabled", false)
+
+        _uiState.update {
+            it.copy(
+                selectedTheme = loadedTheme,
+                isSoundEnabled = loadedSound,
+                isMasterPinEnabled = loadedMasterPin
+            )
+        }
 
         // Default set user email if null
         if (backupManager.getBackupInfo().googleAccountEmail == null) {
@@ -126,15 +146,18 @@ class AuthenticatorViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun setTheme(palette: RetroPalette) {
+        prefs.edit().putString("selected_theme_name", palette.name).apply()
         _uiState.update { it.copy(selectedTheme = palette) }
     }
 
     fun toggleSound(enabled: Boolean) {
         com.example.audio.RetroAudioEngine.soundEnabled = enabled
+        prefs.edit().putBoolean("is_sound_enabled", enabled).apply()
         _uiState.update { it.copy(isSoundEnabled = enabled) }
     }
 
     fun toggleMasterPin(enabled: Boolean) {
+        prefs.edit().putBoolean("is_master_pin_enabled", enabled).apply()
         _uiState.update { it.copy(isMasterPinEnabled = enabled) }
     }
 

@@ -4,24 +4,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Shackle (Pixelated Arc) -->
+    <!-- Outer Cyber Shield Frame (Neon Cyan) -->
     <path
         android:fillColor="#00F0FF"
-        android:pathData="M42,28h24v8h-24z M38,36h8v16h-8z M62,36h8v16h-8z" />
-    <!-- Lock Body (8-Bit Gold Box) -->
+        android:pathData="M30,24h48v8h-48z M26,32h8v40h-8z M74,32h8v40h-8z M30,72h8v8h-8z M70,72h8v8h-8z M38,80h32v8h-32z M46,88h16v6h-16z" />
+    <!-- Shield Fill (Magenta Accent) -->
     <path
-        android:fillColor="#FFD700"
-        android:pathData="M30,48h48v36h-48z" />
-    <!-- Pixel Shadow/Border -->
+        android:fillColor="#FF007A"
+        android:pathData="M34,32h40v40h-40z M38,72h32v8h-32z M46,80h16v8h-16z" />
+    <!-- Center Lock Body (Yellow Electric Box) -->
     <path
-        android:fillColor="#C6A000"
-        android:pathData="M70,52h4v28h-4z M34,80h40v4h-40z" />
-    <!-- Keyhole -->
+        android:fillColor="#FFE600"
+        android:pathData="M42,48h24v20h-24z" />
+    <!-- Lock Shackle (Electric Cyan) -->
     <path
-        android:fillColor="#0D0B1E"
-        android:pathData="M50,58h8v8h-8z M52,66h4v10h-4z" />
-    <!-- Glow pixels -->
+        android:fillColor="#00F0FF"
+        android:pathData="M46,36h16v6h-16z M44,40h6v8h-6z M58,40h6v8h-6z" />
+    <!-- Keyhole (Dark Navy) -->
+    <path
+        android:fillColor="#0A0C14"
+        android:pathData="M51,53h6v6h-6z M53,59h2v6h-2z" />
+    <!-- High-tech Pixel Highlights -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,52h4v4h-4z M42,32h8v4h-8z" />
+        android:pathData="M36,34h4v4h-4z M44,50h3v3h-3z M48,38h4v2h-4z" />
 </vector>

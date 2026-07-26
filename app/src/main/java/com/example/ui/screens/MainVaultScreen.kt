@@ -96,7 +96,7 @@ fun MainVaultScreen(
                             .border(2.dp, Color.Black, shape = RoundedCornerShape(6.dp))
                     )
                     Text(
-                        text = "AUTH_8BIT",
+                        text = "PIXI_AUTH",
                         color = RetroCyan,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Black,
@@ -434,11 +434,12 @@ private fun ViewModeButton(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val shape = androidx.compose.foundation.shape.CutCornerShape(topEnd = 8.dp, bottomStart = 8.dp)
     Box(
         modifier = Modifier
             .size(48.dp)
-            .background(if (isSelected) RetroCyan else RetroSurface, shape = RoundedCornerShape(12.dp))
-            .border(2.dp, Color.Black, shape = RoundedCornerShape(12.dp))
+            .background(if (isSelected) RetroCyan else RetroSurface, shape = shape)
+            .border(2.dp, if (isSelected) Color.White.copy(alpha = 0.8f) else Color.Black, shape = shape)
             .clickable {
                 RetroAudioEngine.playBeep(500f, 20)
                 onClick()
